@@ -218,7 +218,7 @@ function renderTop(){
   const c=COACHES.find(x=>x.id===cur);
   document.body.classList.toggle("solo",!!solo);
   $("h1").innerHTML=solo?`${c.name}'s <em>development</em>`:"Coach <em>development</em>";
-  $("sub").textContent=solo?`Your actions from Alex Chapman's observation day, December 2026, and your lessons in the Stribe Coach Development course. Mark what you're trying and note how it went: Jo and Sean see your updates.`:"Each coach's actions from Alex Chapman's in-person observation day, December 2026, linked to the Stribe Coach Development course. Pick a coach, mark what you're trying, note how it went.";
+  $("sub").textContent=solo?`Your actions from Alex Chapman's observation day, December 2026, and your lessons in the Stribe Coach Development course. Mark what you're trying and note how it went: Jo, Sean and Alex see your updates.`:"Each coach's actions from Alex Chapman's in-person observation day, December 2026, linked to the Stribe Coach Development course. Pick a coach, mark what you're trying, note how it went.";
   $("tab-coach").textContent=solo?"My plan":c.name+"'s plan";
   $("tab-course").firstChild.textContent=solo?"My lessons":"Course lessons";
   $("tab-coach").setAttribute("aria-selected",tab==="coach");$("tab-course").setAttribute("aria-selected",tab==="course");
