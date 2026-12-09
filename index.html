@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stribe Coach Development</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500..900;1,800..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday gym-team tool in Stribe's own voice: bold, punchy, tidy
+   IDEA Stribe's coaching floor: black walls, yellow bolt, the coach's observation card turned live scorecard
+   PICTURE the team board of six coach tiles with heavy initials and yellow progress bars
+   COLOUR near-black ground, zinc panels, Stribe yellow #FDD526 for nailed and for actions, white ink
+   TYPE Archivo 900 (italic for the one brand flourish) + Inter
+   LAYOUT logo bar, title and board; tabs for Coaches and Course; coach card actions left, notes right; stacks on phone */
+:root{color-scheme:dark;--bg:#09090b;--ink:#ffffff;--mute:#a3a3a3;--panel:#18181b;--panel2:#262626;--line:#2e2e33;--y:#fdd526;--yink:#09090b;--y2:rgba(253,213,38,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.ini,.logo{font-family:Archivo,Impact,system-ui,sans-serif;letter-spacing:-.015em}
+a{color:var(--y)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.top{background:radial-gradient(120% 90% at 85% 0%,rgba(253,213,38,.10),transparent 60%),#000;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:26px;color:var(--y);margin-bottom:22px}
+.logo svg{width:22px;height:28px}
+.logo span{color:var(--mute);font:500 14px Inter,sans-serif;margin-left:8px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:24px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1;margin:0;font-weight:900;text-transform:uppercase;text-wrap:balance}
+h1 em{color:var(--y);font-style:italic}
+.sub{margin:10px 0 0;color:#d4d4d4;max-width:60ch;border-left:3px solid var(--y);padding-left:12px}
+.tally{display:flex;gap:28px}
+.tally div{text-align:right}
+.tally .num{font-size:42px;font-weight:900;line-height:1;display:block}
+.tally div:first-child .num{color:var(--y)}
+.tally small{font-size:13px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;min-height:190px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:#52525b;transform:translateY(-2px)}
+.tile:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.tile[aria-current=true]{background:var(--y);color:var(--yink);border-color:var(--y)}
+.ini{font-size:54px;font-weight:900;line-height:.9}
+.tile .nm{font-weight:600;font-size:17px}
+.tile .tg{font-size:13px;line-height:1.35;color:var(--mute);flex:1}
+.tile[aria-current=true] .tg{color:#3f3f46}
+.bar{height:10px;border-radius:5px;background:var(--panel2);display:flex;overflow:hidden}
+.tile[aria-current=true] .bar{background:rgba(0,0,0,.18)}
+.bar i{display:block;height:100%}
+.bar .n{background:var(--y)}
+.tile[aria-current=true] .bar .n{background:#09090b}
+.bar .t{background:repeating-linear-gradient(135deg,#a3a3a3 0 4px,#525252 4px 8px)}
+.tile .ct{font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 max(5vw,16px);background:#000;position:sticky;top:0;z-index:2}
+.tabs .wrap{display:flex;gap:6px;width:100%}
+.tab{all:unset;cursor:pointer;padding:14px 18px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--y)}
+.tab .pill{display:inline-block;margin-left:6px;font-size:12px;background:var(--panel2);color:var(--ink);border-radius:999px;padding:1px 8px}
+.card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 40px}
+.chead{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;border-bottom:2px solid var(--y);padding-bottom:16px}
+.chead h2{font-size:clamp(42px,6vw,66px);line-height:1;margin:0;font-weight:900;text-transform:uppercase}
+.chead p{margin:4px 0 0;color:var(--mute);max-width:62ch}
+.meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.chead .bar{width:180px}
+h3{font-size:24px;margin:0 0 4px;font-weight:800}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.act{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.act[data-s="2"]{border-color:var(--y);box-shadow:inset 4px 0 0 var(--y)}
+.act[data-s="1"]{box-shadow:inset 4px 0 0 #a3a3a3}
+.act p{margin:0 0 10px;font-weight:500}
+.act[data-s="2"] p{color:#d4d4d4}
+.les{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+.les a{font-size:13px;text-decoration:none;background:var(--y2);color:var(--y);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.les a:hover{background:rgba(253,213,38,.25)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:#3f3f46;font-weight:600}
+.seg button[data-v="2"][aria-pressed=true]{background:var(--y);color:var(--yink)}
+.seg button[data-v="1"][aria-pressed=true]{background:#e5e5e5;color:#09090b}
+.seg button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible,.chk:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0f0f11;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=date]{color-scheme:dark}
+textarea{min-height:76px;resize:vertical}
+.act input{flex:1 1 220px;width:auto}
+.side{display:grid;gap:28px;align-content:start}
+.keep{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.keep li{padding-left:22px;position:relative;font-size:15px}
+.keep li::before{content:"";position:absolute;left:2px;top:.45em;width:8px;height:12px;background:var(--y);clip-path:polygon(60% 0,0 58%,45% 58%,35% 100%,100% 40%,55% 40%)}
+.q{margin:0 0 14px}
+.q label{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.log{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.log time{font-weight:600;white-space:nowrap;color:var(--y)}
+.log .x{all:unset;cursor:pointer;color:var(--mute);font-size:13px;padding:2px 6px}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:8px;padding:0 16px;min-height:44px;background:var(--y);color:var(--yink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none;text-transform:uppercase;letter-spacing:.02em}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);text-transform:none;letter-spacing:0;font-weight:600}
+.addlog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.addlog input[type=date]{width:auto}
+.mini{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mini .bar{flex:1}
+.mini strong{white-space:nowrap}
+.course .chead{grid-column:auto}
+.scroll{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font-size:13px;color:var(--mute);font-weight:600;background:var(--panel);white-space:nowrap}
+th.c,td.c{text-align:center;width:64px}
+tr.grp td{background:#000;color:var(--y);font-weight:700;font-size:13px;padding-top:14px}
+td a{text-decoration:none;font-weight:500}
+td a:hover{text-decoration:underline}
+td.len{color:var(--mute);white-space:nowrap;text-align:right;width:70px}
+tfoot td{font-weight:700;background:var(--panel)}
+.chk{appearance:none;width:26px;height:26px;border:2px solid #52525b;border-radius:7px;cursor:pointer;margin:0;display:inline-grid;place-content:center;background:transparent;padding:0}
+.chk:checked{background:var(--y);border-color:var(--y)}
+.chk:checked::after{content:"";width:12px;height:7px;border:3px solid #09090b;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.foot{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+#status[data-k=err]{color:#f87171}
+.empty{color:var(--mute);font-size:14px;margin:8px 0 0}
+[hidden]{display:none!important}
+body.solo #board,body.solo #tally{display:none}
+body.solo .head{margin-bottom:0}
+@media(max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:0}}
+@media(max-width:820px){.card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ini{font-size:40px}.tile .tg{display:none}.tally{gap:18px}.tally .num{font-size:32px}.addlog{grid-template-columns:minmax(0,1fr) auto}.addlog input[type=date]{grid-column:1/-1;width:100%}.chead .bar{width:120px}table{font-size:13px}th,td{padding:8px 6px}th.c,td.c{width:40px}.len{display:none}.tab{padding:12px 12px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+.gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 90% at 85% 0%,rgba(253,213,38,.12),transparent 60%),#000}
+.gbox{width:100%;max-width:440px}
+.gbox h1{font-size:clamp(34px,7vw,48px)}
+.gbox form{display:grid;gap:10px;margin-top:22px}
+.gbox label{font-weight:600;font-size:15px}
+.gmsg{margin-top:14px;color:#d4d4d4;min-height:1.5em}
+.gmsg[data-k=err]{color:#f87171}
+.out{all:unset;cursor:pointer;color:var(--y);font-size:13px;margin-left:12px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<section class="gate" id="gate">
+  <div class="gbox">
+    <div class="logo"><svg viewBox="0 0 22 28" aria-hidden="true"><path fill="currentColor" d="M14 0 0 16h8l-3 12L22 10h-8.5z"/></svg>Stribe<span>Coach development</span></div>
+    <h1>Coach <em>development</em></h1>
+    <p class="sub">Sign in with your Stribe email. We'll email you a link: tap it and you're in. No password needed.</p>
+    <form id="signin"><label for="em">Your email</label><input id="em" type="email" autocomplete="email" required placeholder="you@stribe.fit"><button class="btn" id="sbtn">Email me a sign-in link</button></form>
+    <p class="gmsg" id="gmsg" aria-live="polite"></p>
+  </div>
+</section>
+<div id="app" hidden>
+<header class="top band">
+  <div class="wrap">
+    <div class="logo"><svg viewBox="0 0 22 28" aria-hidden="true"><path fill="currentColor" d="M14 0 0 16h8l-3 12L22 10h-8.5z"/></svg>Stribe<span>Coach development</span></div>
+    <div class="head">
+      <div>
+        <h1 id="h1">Coach <em>development</em></h1>
+        <p class="sub" id="sub">Each coach's actions from Alex Chapman's in-person observation day, December 2026, linked to the Stribe Coach Development course. Pick a coach, mark what you're trying, note how it went.</p>
+      </div>
+      <div class="tally" id="tally"></div>
+    </div>
+    <nav class="board" id="board" aria-label="Coaches"></nav>
+  </div>
+</header>
+<div class="tabs" role="tablist" aria-label="Sections"><div class="wrap">
+  <button class="tab" role="tab" id="tab-coach" aria-controls="card" data-tab="coach"></button>
+  <button class="tab" role="tab" id="tab-course" aria-controls="course" data-tab="course">Course lessons<span class="pill" id="cpill"></span></button>
+</div></div>
+<main class="band">
+  <div class="wrap card" id="card" role="tabpanel" aria-labelledby="tab-coach"></div>
+  <div class="wrap course" id="course" role="tabpanel" aria-labelledby="tab-course" hidden></div>
+</main>
+<footer class="band foot">
+  <div class="wrap">
+    <span>Feedback written by Alex Chapman. Course and site by Lift the Bar.</span>
+    <span><span id="status" aria-live="polite"></span><button class="out" id="signout">Sign out</button></span>
+  </div>
+</footer>
+</div>
+<script>
+{
+let COACHES=[];
+const BASE="https://www.liftthebar.com/courses/take/stribe-coach-development-resources/";
+const LESSONS=[
+{k:"1",t:"Technical Lifts",m:43,u:"lessons/71890442-lesson-1-technical-lifts",g:"Lifting technique"},
+{k:"2",t:"Squat Biomechanics",m:42,u:"lessons/72853565-lesson-2-squat-biomechanics",g:"Lifting technique"},
+{k:"3",t:"Deadlift Biomechanics",m:38,u:"lessons/72257162-lesson-3-deadlift-biomechanics",g:"Lifting technique"},
+{k:"4",t:"Pressing Biomechanics",m:41,u:"lessons/72853573-lesson-4-pressing-biomechanics",g:"Lifting technique"},
+{k:"5",t:"Pulling Biomechanics",m:28,u:"lessons/72853578-lesson-5-pulling-biomechanics",g:"Lifting technique"},
+{k:"6",t:"Recovery in SGPT",m:44,u:"lessons/73132868-lesson-6-recovery-in-sgpt",g:"Recovery and hormones"},
+{k:"7",t:"Stress Management",m:36,u:"lessons/73292462-lesson-7-stress-management",g:"Recovery and hormones"},
+{k:"8",t:"Testosterone",m:27,u:"lessons/73835677-lesson-8-testosterone",g:"Recovery and hormones"},
+{k:"9",t:"Growth Hormone & Oestrogen",m:29,u:"lessons/74146299-lesson-9-growth-hormone-oestrogen",g:"Recovery and hormones"},
+{k:"10",t:"Sleep",m:32,u:"lessons/75348197-lesson-10-sleep",g:"Recovery and hormones"},
+{k:"q",t:"Coach Education Phase Quiz",m:0,u:"quizzes/75482794-stribe-coach-education-phase-quiz",g:"Recovery and hormones"},
+{k:"11",t:"Adaptive Expertise",m:35,u:"lessons/75863183-lesson-11-adaptive-expertise",g:"Coaching expertise"},
+{k:"12",t:"Affective Expertise",m:33,u:"lessons/76889702-lesson-12-affective-expertise",g:"Coaching expertise"}
+];
+const LB=k=>LESSONS.find(l=>l.k===k);
+const lname=l=>l.k==="q"?l.t:`Lesson ${l.k}: ${l.t}`;
+const LABELS=["Not started","Trying","Nailed it"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=s=>{const [y,m,d]=String(s).split("-").map(Number);if(!y)return esc(s);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+const state={};
+let db=null,tab="coach",cur="abi",solo=null;
+const route=()=>{const h=location.hash.slice(1);if(h==="course")tab="course";else if(!solo&&COACHES.some(c=>c.id===h)){tab="coach";cur=h}};
+const $=id=>document.getElementById(id);
+const status=(t,k)=>{const s=$("status");s.textContent=t;s.dataset.k=k||""};
+const counts=c=>{const st=state[c.id];let t=0,n=0;c.acts.forEach((_,i)=>{const v=st.a[i]||0;if(v===1)t++;if(v===2)n++});return{t,n,all:c.acts.length}};
+const watched=c=>LESSONS.filter(l=>state[c.id].w[l.k]).length;
+const bar=k=>`<div class="bar" role="img" aria-label="${k.n} nailed, ${k.t} trying, of ${k.all}"><i class="n" style="width:${k.n/k.all*100}%"></i><i class="t" style="width:${k.t/k.all*100}%"></i></div>`;
+function renderTop(){
+  let T=0,N=0,A=0;COACHES.forEach(c=>{const k=counts(c);T+=k.t;N+=k.n;A+=k.all});
+  $("tally").innerHTML=`<div><span class="num">${N}</span><small>nailed</small></div><div><span class="num">${T}</span><small>trying</small></div><div><span class="num">${A}</span><small>actions</small></div>`;
+  $("board").innerHTML=COACHES.map(c=>{const k=counts(c);return `<button class="tile" data-id="${c.id}" aria-current="${tab==="coach"&&c.id===cur}"><span class="ini">${c.name.slice(0,2)}</span><span class="nm">${c.name}</span><span class="tg">${esc(c.tag)}</span>${bar(k)}<span class="ct">${k.n}/${k.all} nailed${k.t?" · "+k.t+" trying":""} · ${watched(c)}/${LESSONS.length} lessons</span></button>`}).join("");
+  const c=COACHES.find(x=>x.id===cur);
+  document.body.classList.toggle("solo",!!solo);
+  $("h1").innerHTML=solo?`${c.name}'s <em>development</em>`:"Coach <em>development</em>";
+  $("sub").textContent=solo?`Your actions from Alex Chapman's observation day, December 2026, and your lessons in the Stribe Coach Development course. Mark what you're trying and note how it went: Jo and Sean see your updates.`:"Each coach's actions from Alex Chapman's in-person observation day, December 2026, linked to the Stribe Coach Development course. Pick a coach, mark what you're trying, note how it went.";
+  $("tab-coach").textContent=solo?"My plan":c.name+"'s plan";
+  $("tab-course").firstChild.textContent=solo?"My lessons":"Course lessons";
+  $("tab-coach").setAttribute("aria-selected",tab==="coach");$("tab-course").setAttribute("aria-selected",tab==="course");
+  const grp=solo?[c]:COACHES;let tw=0;grp.forEach(x=>tw+=watched(x));$("cpill").textContent=solo?tw+"/"+LESSONS.length:Math.round(tw/(grp.length*LESSONS.length)*100)+"%";
+  $("card").hidden=tab!=="coach";$("course").hidden=tab!=="course";
+}
+function renderCard(){
+  const c=COACHES.find(x=>x.id===cur),st=state[c.id],k=counts(c),wc=watched(c);
+  const log=[...st.log].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  $("card").innerHTML=`
+  <div class="chead"><div><h2>${c.name}</h2><p>${esc(c.tag)}</p></div>
+    <div class="meta">${bar(k)}<strong class="num" style="font-size:22px">${k.n}/${k.all} nailed</strong><button class="btn ghost" id="copy">Copy ${c.name}'s plan</button></div></div>
+  <section><h3>Actions to work on</h3><p class="hint">Mark each one as you try it in sessions. The yellow tags open the course lesson that goes with it.</p>
+    <ol class="acts">${c.acts.map((a,i)=>{const v=st.a[i]||0;const ls=(c.links||[])[i]||[];return `<li class="act" data-s="${v}"><p>${esc(a)}</p>${ls.length?`<div class="les">${ls.map(x=>{const l=LB(x);return `<a href="${BASE+l.u}" target="_blank" rel="noopener">▶ ${esc(lname(l))}</a>`}).join("")}</div>`:""}<div class="row"><div class="seg" role="group" aria-label="Status">${LABELS.map((l,j)=>`<button data-i="${i}" data-v="${j}" aria-pressed="${v===j}">${l}</button>`).join("")}</div><input id="n-${c.id}-${i}" data-n="${i}" placeholder="How did it go?" value="${esc(st.n[i]||"")}"></div></li>`}).join("")}</ol></section>
+  <div class="side">
+    <section><h3>Course progress</h3><p class="hint">Lessons ${c.name} has watched in the Stribe course.</p>
+      <div class="mini"><div class="bar"><i class="n" style="width:${wc/LESSONS.length*100}%"></i></div><strong>${wc}/${LESSONS.length}</strong><button class="btn ghost" data-go="course">Tick lessons</button></div></section>
+    <section><h3>Keep doing</h3><p class="hint">What Alex saw working.</p><ul class="keep">${c.keep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+    ${c.qs.length?`<section><h3>Think about</h3><p class="hint">Alex's reflection questions. Jot your answers.</p>${c.qs.map((q,i)=>`<div class="q"><label for="r-${c.id}-${i}">${esc(q)}</label><textarea id="r-${c.id}-${i}" data-r="${i}">${esc(st.r[i]||"")}</textarea></div>`).join("")}</section>`:""}
+    <section><h3>Check-ins</h3><p class="hint">Log each 1:1 or session review with ${c.name}.</p>
+      <form class="addlog" id="addlog"><input type="date" id="ld" value="${today()}" aria-label="Date"><input id="lt" placeholder="What did you talk about?" aria-label="Check-in note"><button class="btn">Add</button></form>
+      ${log.length?`<ul class="log">${log.map(l=>`<li><time>${fmt(l.d)}</time><span>${esc(l.t)}</span><button class="x" data-del="${esc(l.id)}" aria-label="Delete check-in">Delete</button></li>`).join("")}</ul>`:`<p class="empty">No check-ins yet.</p>`}
+    </section>
+  </div>`;
+}
+function renderCourse(){
+  const CS=solo?COACHES.filter(c=>c.id===solo):COACHES;
+  let g="";const total=LESSONS.reduce((s,l)=>s+l.m,0);
+  const rows=LESSONS.map(l=>{let h="";if(l.g!==g){g=l.g;h=`<tr class="grp"><td colspan="${2+CS.length}">${esc(g)}</td></tr>`}
+    return h+`<tr><td><a href="${BASE+l.u}" target="_blank" rel="noopener">${esc(lname(l))}</a></td><td class="len">${l.m?l.m+" min":"Quiz"}</td>${CS.map(c=>`<td class="c"><input type="checkbox" class="chk" data-w="${l.k}" data-c="${c.id}" ${state[c.id].w[l.k]?"checked":""} aria-label="${c.name} watched ${esc(lname(l))}"></td>`).join("")}</tr>`}).join("");
+  $("course").innerHTML=`<div class="chead"><div><h2>The course</h2><p>Stribe Coach Development Resources: ${LESSONS.length-1} lessons and a quiz, about ${Math.round(total/60)} hours of video. ${solo?"Tick each lesson when you finish it.":"Tick each lesson as a coach finishes it."}</p></div><div class="meta"><a class="btn" href="${BASE+LESSONS[0].u}" target="_blank" rel="noopener">Open the course</a></div></div>
+  <div class="scroll"><table><thead><tr><th>Lesson</th><th class="len">Length</th>${CS.map(c=>`<th class="c">${c.name}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td>Watched</td><td class="len"></td>${CS.map(c=>`<td class="c">${watched(c)}/${LESSONS.length}</td>`).join("")}</tr></tfoot></table></div>`;
+}
+function render(){renderTop();if(tab==="coach")renderCard();else renderCourse()}
+const queues={},timers={};
+function save(id){
+  const d=state[id];const row={coach_id:id,a:d.a,n:d.n,r:d.r,log:d.log,w:d.w,updated_at:new Date().toISOString()};
+  queues[id]=(queues[id]||Promise.resolve()).then(async()=>{const {error}=await sb.from("progress").upsert(row);if(error)throw error}).then(()=>status("Saved")).catch(e=>status("Couldn't save: "+(e&&e.message||"try again"),"err"));
+}
+const later=id=>{clearTimeout(timers[id]);status("Saving…");timers[id]=setTimeout(()=>{timers[id]=0;save(id)},900)};
+const go=(t,id)=>{tab=t;if(id)cur=id;history.replaceState(null,"",t==="course"?"#course":(solo?location.pathname:"#"+cur));render()};
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("tile")){go("coach",t.dataset.id);$("tab-coach").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});return}
+  if(t.dataset.tab){go(t.dataset.tab);return}
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.v!=null){state[cur].a[t.dataset.i]=Number(t.dataset.v);render();save(cur);return}
+  if(t.dataset.del){const st=state[cur];st.log=st.log.filter(l=>l.id!==t.dataset.del);render();save(cur);return}
+  if(t.id==="copy"){const c=COACHES.find(x=>x.id===cur),st=state[cur];
+    const txt=`${c.name} – coach development (Alex Chapman, Stribe)\n${c.tag}\n\nKeep doing:\n${c.keep.map(x=>"• "+x).join("\n")}\n\nActions:\n${c.acts.map((a,i)=>`• [${LABELS[st.a[i]||0]}] ${a}${st.n[i]?" – "+st.n[i]:""}${((c.links||[])[i]||[]).map(x=>"\n   Watch: "+lname(LB(x))+" "+BASE+LB(x).u).join("")}`).join("\n")}${c.qs.length?"\n\nThink about:\n"+c.qs.map((q,i)=>"• "+q+(st.r[i]?"\n  "+st.r[i]:"")).join("\n"):""}`;
+    navigator.clipboard.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});setTimeout(()=>{t.textContent=`Copy ${c.name}'s plan`},1800)}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(t.dataset.w==null)return;
+  const st=state[t.dataset.c];if(t.checked)st.w[t.dataset.w]=true;else delete st.w[t.dataset.w];
+  renderTop();renderCourse();save(t.dataset.c);
+});
+document.addEventListener("input",e=>{
+  const t=e.target,st=state[cur];
+  if(t.dataset.n!=null){st.n[t.dataset.n]=t.value;later(cur)}
+  else if(t.dataset.r!=null){st.r[t.dataset.r]=t.value;later(cur)}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="addlog")return;e.preventDefault();
+  const t=$("lt").value.trim();if(!t){$("lt").focus();return}
+  state[cur].log.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:$("ld").value||today(),t});
+  render();save(cur);$("lt").focus();
+});
+addEventListener("hashchange",()=>{if(!COACHES.length)return;route();render()});
+const editing=()=>{const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"))};
+const cfg=window.STRIBE_CFG||{};
+const sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
+const gmsg=(t,k)=>{const m=$("gmsg");m.textContent=t;m.dataset.k=k||""};
+$("signin").addEventListener("submit",async e=>{e.preventDefault();const em=$("em").value.trim().toLowerCase();if(!em)return;
+  $("sbtn").disabled=true;gmsg("Sending…");
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+  $("sbtn").disabled=false;
+  if(error)gmsg("Couldn't send the link: "+error.message,"err");else gmsg("Check your inbox for an email from Lift the Bar and tap the link. It can take a minute, and check spam if it doesn't show.")});
+$("signout").addEventListener("click",async()=>{await sb.auth.signOut();location.replace(location.pathname)});
+async function load(session){
+  status("Loading…");
+  const me=(session.user.email||"").toLowerCase();
+  const [c,p,ad]=await Promise.all([sb.from("coaches").select("*").order("sort"),sb.from("progress").select("*"),sb.from("admins").select("email")]);
+  if(c.error||p.error){$("gate").hidden=false;$("app").hidden=true;gmsg("Couldn't load your plan. Try again in a minute.","err");return}
+  COACHES=c.data||[];
+  const admin=(ad.data||[]).length>0;
+  if(!COACHES.length){$("gate").hidden=false;$("app").hidden=true;$("signin").hidden=true;gmsg(`${me} isn't set up yet. Ask Jo or Sean to get you added.`,"err");return}
+  COACHES.forEach(x=>state[x.id]={a:{},n:{},r:{},log:[],w:{}});
+  (p.data||[]).forEach(r=>{if(state[r.coach_id])state[r.coach_id]={a:r.a||{},n:r.n||{},r:r.r||{},log:r.log||[],w:r.w||{}}});
+  if(admin){solo=null;cur=COACHES[0].id}else{const mine=COACHES.find(x=>(x.email||"").toLowerCase()===me)||COACHES[0];solo=mine.id;cur=mine.id}
+  route();
+  $("gate").hidden=true;$("app").hidden=false;render();status(admin?"Signed in as "+me+" · team view":"Signed in as "+me);
+}
+let booted=false;
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted){booted=true;if(location.search)history.replaceState(null,"",location.pathname+location.hash);load(session)}if(!session&&ev==="SIGNED_OUT"){booted=false}});
+sb.auth.getSession().then(({data})=>{if(!data.session)gmsg("")});
+addEventListener("focus",async()=>{if(!booted||editing()||Object.values(timers).some(Boolean))return;const p=await sb.from("progress").select("*");if(p.error)return;(p.data||[]).forEach(r=>{if(state[r.coach_id])state[r.coach_id]={a:r.a||{},n:r.n||{},r:r.r||{},log:r.log||[],w:r.w||{}}});render()});
+}
+</script>
+</body>
+</html>
