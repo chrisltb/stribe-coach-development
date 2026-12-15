@@ -293,16 +293,23 @@ const editing=()=>{const a=document.activeElement;return a&&(a.tagName==="TEXTAR
 const cfg=window.STRIBE_CFG||{};
 const sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
 const gmsg=(t,k)=>{const m=$("gmsg");m.textContent=t;m.dataset.k=k||""};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const asleep=e=>!!e&&(!e.status||e.status>=502);
+async function patient(fn,tries=6){let out;for(let i=0;i<tries;i++){if(i){gmsg("Waking things up. This can take up to a minute…");await wait(3000*i)}try{out=await fn()}catch(x){out={error:x}}if(!asleep(out.error))break}return out}
+fetch(cfg.url+"/auth/v1/health",{headers:{apikey:cfg.key}}).catch(()=>{});
+const back=new URLSearchParams(location.search+"&"+location.hash.slice(1)),linkBack=back.has("code")||back.has("error")||back.has("error_code");
 $("signin").addEventListener("submit",async e=>{e.preventDefault();const em=$("em").value.trim().toLowerCase();if(!em)return;
   $("sbtn").disabled=true;gmsg("Sending…");
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+  const {error}=await patient(()=>sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}));
   $("sbtn").disabled=false;
-  if(error)gmsg("Couldn't send the link: "+error.message,"err");else gmsg("Check your inbox for an email from Lift the Bar and tap the link. It can take a minute, and check spam if it doesn't show.")});
+  if(error)gmsg(asleep(error)?"We couldn't send the link just now. Wait a minute and press the button again.":error.status===429?"A link was sent very recently. Check your inbox and spam, or wait a minute and try again.":"Couldn't send the link: "+error.message,"err");else gmsg("Check your inbox for an email from Lift the Bar and tap the newest link, on this same device and browser. It can take a minute, and check spam if it doesn't show.")});
 $("signout").addEventListener("click",async()=>{await sb.auth.signOut();location.replace(location.pathname)});
 async function load(session){
   status("Loading…");
   const me=(session.user.email||"").toLowerCase();
-  const [c,p,ad]=await Promise.all([sb.from("coaches").select("*").order("sort"),sb.from("progress").select("*"),sb.from("admins").select("email")]);
+  const fetchAll=()=>Promise.all([sb.from("coaches").select("*").order("sort"),sb.from("progress").select("*"),sb.from("admins").select("email")]);
+  let [c,p,ad]=await fetchAll();
+  for(let i=0;i<4&&(c.error||p.error||ad.error);i++){await wait(3000);[c,p,ad]=await fetchAll()}
   if(c.error||p.error){$("gate").hidden=false;$("app").hidden=true;gmsg("Couldn't load your plan. Try again in a minute.","err");return}
   COACHES=c.data||[];
   const admin=(ad.data||[]).length>0;
@@ -315,7 +322,7 @@ async function load(session){
 }
 let booted=false;
 sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted){booted=true;if(location.search)history.replaceState(null,"",location.pathname+location.hash);load(session)}if(!session&&ev==="SIGNED_OUT"){booted=false}});
-sb.auth.getSession().then(({data})=>{if(!data.session)gmsg("")});
+sb.auth.getSession().then(({data})=>{if(!data.session){if(linkBack){history.replaceState(null,"",location.pathname);gmsg("That link didn't work. It may be old or already used, or it opened in a different browser from the one you asked in. Enter your email here for a fresh one.","err")}else gmsg("")}});
 addEventListener("focus",async()=>{if(!booted||editing()||Object.values(timers).some(Boolean))return;const p=await sb.from("progress").select("*");if(p.error)return;(p.data||[]).forEach(r=>{if(state[r.coach_id])state[r.coach_id]={a:r.a||{},n:r.n||{},r:r.r||{},log:r.log||[],w:r.w||{}}});render()});
 }
 </script>
